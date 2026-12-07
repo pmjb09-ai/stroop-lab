@@ -1,0 +1,1235 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stroop Effect Lab</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #eef6f3;
+    font-family: Pretendard, Arial, sans-serif;
+    color: #243c36;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 680px;
+    background: white;
+    padding: 32px;
+    border-radius: 24px;
+    box-shadow: 0 10px 40px #25483d12;
+}
+
+.logo {
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: #528d7c;
+    font-weight: bold;
+}
+
+h1 {
+    font-size: 32px;
+    margin: 18px 0;
+}
+
+p {
+    line-height: 1.8;
+}
+
+.caption {
+    color: #74847e;
+    font-size: 13px;
+}
+
+button {
+    font: inherit;
+    border: none;
+    cursor: pointer;
+    transition: background .15s;
+    border-radius: 12px;
+    touch-action: manipulation;
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+.primary {
+    background: #377e69;
+    color: white;
+    padding: 16px;
+    width: 100%;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+.primary:hover {
+    background: #286451;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.notice {
+    background: #f3f7f5;
+    padding: 18px;
+    border-radius: 14px;
+    margin: 20px 0;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.example {
+    text-align: center;
+    font-size: 50px;
+    font-weight: bold;
+    color: #2563eb;
+    padding: 20px;
+}
+
+.progress-track {
+    height: 6px;
+    background: #e5eeea;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 15px 0 25px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0;
+    background: #65b39a;
+    transition: width .2s;
+}
+
+.topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.question {
+    font-size: clamp(48px, 10vw, 76px);
+    height: 210px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    user-select: none;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.answer {
+    background: white;
+    border: 1px solid #d8e2de;
+    padding: 20px 12px;
+    font-size: 17px;
+    color: #243c36;
+}
+
+.answer:not(:disabled):hover {
+    background: #edf5f1;
+}
+
+.dot {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 24px 0;
+}
+
+.stat {
+    background: #f0f7f4;
+    border-radius: 18px;
+    padding: 24px 12px;
+    text-align: center;
+}
+
+.value {
+    font-size: clamp(24px, 6vw, 38px);
+    font-weight: 800;
+    margin: 12px 0;
+    color: #377e69;
+}
+
+.section {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #e5ece8;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 280px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 14px;
+}
+
+th, td {
+    padding: 14px 5px;
+    border-bottom: 1px solid #e5ece8;
+}
+
+th {
+    color: #648074;
+    font-weight: normal;
+}
+
+label {
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+@media(max-width: 480px) {
+    .container {
+        padding: 22px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    .question {
+        height: 180px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+<!-- 시작 화면 -->
+
+<section id="startScreen">
+
+    <div class="logo">COGNITIVE SCIENCE LAB</div>
+
+    <h1>스트룹 효과 실험</h1>
+
+    <p>
+        글자의 의미와 색상이 서로 다를 때,
+        우리의 정보 처리 속도는 어떻게 달라질까요?
+    </p>
+
+    <div class="notice">
+        <strong>실험 방법</strong><br><br>
+
+        ① 화면 중앙에 글자가 나타납니다.<br>
+        ② 글자의 의미가 아닌 실제 색상을 선택하세요.<br>
+        ③ 가능한 한 빠르고 정확하게 응답하세요.<br>
+        ④ 총 18문항이 무작위로 출제됩니다.
+    </div>
+
+    <div class="example">빨강</div>
+
+    <p style="text-align:center">
+        위 글자의 정답은 <b>파랑</b>입니다.
+    </p>
+
+    <p class="caption">
+        예상 소요 시간: 약 1분<br>
+        제한 시간 없음 · 이름 및 연락처 수집 없음
+    </p>
+
+    <label>
+        <input type="checkbox" id="consent">
+        익명 실험 기록의 연구용 수집에 동의합니다.
+        동의하지 않아도 실험할 수 있습니다.
+    </label>
+
+    <button class="primary" onclick="startTest()">
+        실험 시작하기
+    </button>
+
+</section>
+
+
+<!-- 실험 화면 -->
+
+<section id="testScreen" class="hidden">
+
+    <div class="topline">
+        <div class="logo">STROOP TEST</div>
+        <span id="counter">1 / 18</span>
+    </div>
+
+    <div class="progress-track">
+        <div class="progress-bar" id="progress"></div>
+    </div>
+
+    <p style="text-align:center">
+        글자가 표시된 색상을 선택하세요.
+    </p>
+
+    <div id="stimulus" class="question"></div>
+
+    <div class="answers">
+
+        <button class="answer" onclick="respond(0)">
+            <span class="dot" style="background:#dc2626"></span>
+            빨강 (1)
+        </button>
+
+        <button class="answer" onclick="respond(1)">
+            <span class="dot" style="background:#2563eb"></span>
+            파랑 (2)
+        </button>
+
+        <button class="answer" onclick="respond(2)">
+            <span class="dot" style="background:#16a34a"></span>
+            초록 (3)
+        </button>
+
+        <button class="answer" onclick="respond(3)">
+            <span class="dot" style="background:#b58b00"></span>
+            노랑 (4)
+        </button>
+
+    </div>
+
+    <p class="caption" style="text-align:center">
+        마우스, 터치 또는 키보드 1~4번으로 응답하세요.
+    </p>
+
+</section>
+
+
+<!-- 결과 화면 -->
+
+<section id="resultScreen" class="hidden">
+
+    <div class="logo">EXPERIMENT RESULT</div>
+
+    <h1>실험 결과</h1>
+
+    <p>스트룹 효과 실험이 완료되었습니다.</p>
+
+    <div class="stats">
+
+        <div class="stat">
+            <div class="caption">정답률</div>
+            <div class="value" id="accuracy">-</div>
+            <div class="caption" id="correctCount"></div>
+        </div>
+
+        <div class="stat">
+            <div class="caption">평균 반응 시간</div>
+            <div class="value" id="averageTime">-</div>
+            <div class="caption">유효 정답 문항 기준</div>
+        </div>
+
+    </div>
+
+
+    <!-- 백분위 -->
+
+    <div class="section">
+
+        <h3>전체 참가자 대비 반응 속도</h3>
+
+        <div class="value" id="percentile">-</div>
+
+        <p class="caption" id="percentileDetail">
+            전체 참가자 데이터 확인 중
+        </p>
+
+    </div>
+
+
+    <!-- 조건별 결과 -->
+
+    <div class="section">
+
+        <h3>조건별 결과</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>조건</th>
+                    <th>정답률</th>
+                    <th>반응 시간</th>
+                </tr>
+            </thead>
+
+            <tbody id="conditionTable"></tbody>
+
+        </table>
+
+        <p>
+            스트룹 간섭 효과:
+            <strong id="interference">-</strong>
+        </p>
+
+        <p class="caption">
+            불일치 조건과 일치 조건의 평균 반응 시간 차이
+        </p>
+
+    </div>
+
+
+    <!-- 분포 그래프 -->
+
+    <div class="section">
+
+        <h3>조건별 반응 시간 분포</h3>
+
+        <canvas id="chart"></canvas>
+
+        <p class="caption">
+            가로축: 반응 시간(ms)<br>
+            세로축: 조건별 유효 정답 응답 비율(%)
+        </p>
+
+    </div>
+
+    <p class="caption" id="saveStatus"></p>
+
+    <p class="caption">
+        본 결과는 해당 실험의 응답 기록이며,
+        지능이나 전반적인 인지 능력을 평가하지 않습니다.
+    </p>
+
+    <button class="primary" onclick="location.reload()">
+        다시 실험하기
+    </button>
+
+</section>
+
+</main>
+
+<script>
+
+// =====================================
+// Google Apps Script 웹 앱 URL 입력
+// =====================================
+
+const API_URL = "https://script.google.com/macros/s/AKfycbyPWYbiiuGwmA-VO0IJR_PZ2IPPldezLuF-AiIirHqc1yCjgjoo7nhLGTSi2m30gCtCkw/exec";
+
+
+// =====================================
+// 기본 설정
+// =====================================
+
+const COLORS = [
+    { name: "빨강", hex: "#dc2626" },
+    { name: "파랑", hex: "#2563eb" },
+    { name: "초록", hex: "#16a34a" },
+    { name: "노랑", hex: "#b58b00" }
+];
+
+const CONDITIONS = [
+    "congruent",
+    "incongruent"
+];
+
+const LABELS = {
+    congruent: "일치",
+    incongruent: "불일치"
+};
+
+const TOTAL = 18;
+
+let questions = [];
+let results = [];
+let index = 0;
+let startTime = 0;
+let active = false;
+let interrupted = false;
+let consented = false;
+let inputMode = null;
+let mixedInput = false;
+
+const $ = id => document.getElementById(id);
+
+
+// =====================================
+// 무작위 섞기
+// =====================================
+
+function shuffle(array) {
+
+    const copy = [...array];
+
+    for (let i = copy.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+
+    }
+
+    return copy;
+}
+
+
+// =====================================
+// 문항 생성
+// 일치 6개 / 불일치 12개
+// =====================================
+
+function generateQuestions() {
+
+    const list = [];
+
+    // 일치 조건 6문항
+
+    const congruentInks = shuffle([0, 1, 2, 3]);
+
+    congruentInks.push(
+        ...shuffle([0, 1, 2, 3]).slice(0, 2)
+    );
+
+    congruentInks.forEach(ink => {
+
+        list.push({
+
+            condition: "congruent",
+            word: COLORS[ink].name,
+            ink: ink
+
+        });
+
+    });
+
+
+    // 불일치 조건 12문항
+    // 가능한 모든 불일치 조합을 한 번씩 사용
+
+    for (let ink = 0; ink < 4; ink++) {
+
+        for (let word = 0; word < 4; word++) {
+
+            if (ink === word) continue;
+
+            list.push({
+
+                condition: "incongruent",
+                word: COLORS[word].name,
+                ink: ink
+
+            });
+
+        }
+
+    }
+
+    return shuffle(list);
+}
+
+
+// =====================================
+// 화면 전환
+// =====================================
+
+function showScreen(id) {
+
+    ["startScreen", "testScreen", "resultScreen"]
+        .forEach(screen => {
+
+            $(screen).classList.add("hidden");
+
+        });
+
+    $(id).classList.remove("hidden");
+}
+
+
+// =====================================
+// 실험 시작
+// =====================================
+
+function startTest() {
+
+    consented = $("consent").checked;
+
+    questions = generateQuestions();
+
+    results = [];
+    index = 0;
+    active = false;
+    interrupted = false;
+    inputMode = null;
+    mixedInput = false;
+
+    showScreen("testScreen");
+
+    nextQuestion();
+}
+
+
+// =====================================
+// 응답 버튼 활성화
+// =====================================
+
+function enableAnswers(enabled) {
+
+    document.querySelectorAll(".answer")
+        .forEach(button => {
+
+            button.disabled = !enabled;
+
+        });
+}
+
+
+// =====================================
+// 다음 문항 표시
+// =====================================
+
+function nextQuestion() {
+
+    active = false;
+
+    enableAnswers(false);
+
+    if (index >= TOTAL) {
+
+        finishTest();
+
+        return;
+    }
+
+    $("counter").textContent =
+        `${index + 1} / ${TOTAL}`;
+
+    $("progress").style.width =
+        `${index / TOTAL * 100}%`;
+
+    $("stimulus").textContent = "";
+
+    // 문항 사이 300ms의 공백
+
+    setTimeout(() => {
+
+        const q = questions[index];
+
+        requestAnimationFrame(() => {
+
+            $("stimulus").textContent = q.word;
+
+            $("stimulus").style.color =
+                COLORS[q.ink].hex;
+
+            startTime = performance.now();
+
+            active = true;
+
+            enableAnswers(true);
+
+        });
+
+    }, 300);
+}
+
+
+// =====================================
+// 응답 기록
+// =====================================
+
+function respond(selected, mode = "pointer") {
+
+    if (!active || document.hidden) return;
+
+    const reactionTime =
+        Math.round(performance.now() - startTime);
+
+    active = false;
+
+    enableAnswers(false);
+
+    if (inputMode === null) {
+
+        inputMode = mode;
+
+    } else if (inputMode !== mode) {
+
+        mixedInput = true;
+
+    }
+
+    const q = questions[index];
+
+    results.push({
+
+        condition: q.condition,
+        word: q.word,
+        ink: q.ink,
+        selected: selected,
+        correct: selected === q.ink,
+        reactionTime: reactionTime
+
+    });
+
+    index++;
+
+    nextQuestion();
+}
+
+
+// =====================================
+// 키보드 응답
+// =====================================
+
+document.addEventListener("keydown", e => {
+
+    if (!active || e.repeat) return;
+
+    if (["1", "2", "3", "4"].includes(e.key)) {
+
+        e.preventDefault();
+
+        respond(Number(e.key) - 1, "keyboard");
+
+    }
+
+});
+
+
+// =====================================
+// 다른 탭으로 이동했는지 확인
+// =====================================
+
+document.addEventListener("visibilitychange", () => {
+
+    if (
+        document.hidden &&
+        !$("testScreen").classList.contains("hidden")
+    ) {
+
+        interrupted = true;
+
+    }
+
+});
+
+
+// =====================================
+// 통계 계산
+// =====================================
+
+function mean(numbers) {
+
+    if (!numbers.length) return null;
+
+    return numbers.reduce(
+        (a, b) => a + b, 0
+    ) / numbers.length;
+
+}
+
+
+function validResponse(row) {
+
+    return row.correct &&
+        row.reactionTime >= 150 &&
+        row.reactionTime <= 10000;
+
+}
+
+
+function formatTime(value) {
+
+    return value === null
+        ? "측정 불가"
+        : `${Math.round(value)} ms`;
+
+}
+
+
+// =====================================
+// 결과 화면
+// =====================================
+
+function finishTest() {
+
+    showScreen("resultScreen");
+
+    const correct = results.filter(r => r.correct);
+
+    const valid = results.filter(validResponse);
+
+    const accuracy = correct.length / TOTAL * 100;
+
+    const average = mean(
+        valid.map(r => r.reactionTime)
+    );
+
+    $("accuracy").textContent =
+        `${accuracy.toFixed(1)}%`;
+
+    $("correctCount").textContent =
+        `${correct.length} / ${TOTAL}문항`;
+
+    $("averageTime").textContent =
+        formatTime(average);
+
+
+    // 조건별 통계
+
+    const averages = {};
+
+    $("conditionTable").innerHTML = "";
+
+    CONDITIONS.forEach(condition => {
+
+        const rows = results.filter(
+            r => r.condition === condition
+        );
+
+        const conditionCorrect =
+            rows.filter(r => r.correct);
+
+        const validTimes = rows
+            .filter(validResponse)
+            .map(r => r.reactionTime);
+
+        const avg = mean(validTimes);
+
+        averages[condition] = avg;
+
+        const acc =
+            conditionCorrect.length / rows.length * 100;
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${LABELS[condition]}</td>
+            <td>${acc.toFixed(1)}%</td>
+            <td>${formatTime(avg)}</td>
+        `;
+
+        $("conditionTable").appendChild(tr);
+
+    });
+
+
+    // 스트룹 간섭 효과
+    // 불일치 조건 - 일치 조건
+
+    const a = averages.incongruent;
+    const b = averages.congruent;
+
+    $("interference").textContent =
+        a === null || b === null
+        ? "측정 불가"
+        : `${a - b >= 0 ? "+" : ""}${Math.round(a - b)} ms`;
+
+    drawChart();
+
+    saveResults();
+
+}
+
+
+// =====================================
+// 조건별 반응 시간 분포 그래프
+// =====================================
+
+function drawChart() {
+
+    const canvas = $("chart");
+
+    const dpr = window.devicePixelRatio || 1;
+
+    const width = canvas.clientWidth;
+    const height = 280;
+
+    if (width < 80) return;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.scale(dpr, dpr);
+
+    const valid = results.filter(validResponse);
+
+    if (!valid.length) {
+
+        ctx.fillStyle = "#74847e";
+        ctx.font = "14px Arial";
+
+        ctx.fillText(
+            "유효한 정답 응답이 없습니다.",
+            15,
+            50
+        );
+
+        return;
+    }
+
+
+    // 반응 시간 구간 계산
+
+    const min = Math.floor(
+        Math.min(...valid.map(r => r.reactionTime)) / 100
+    ) * 100;
+
+    const max = Math.max(
+
+        min + 300,
+
+        Math.floor(
+            Math.max(...valid.map(r => r.reactionTime)) / 100
+        ) * 100 + 100
+
+    );
+
+    const binSize = Math.max(
+
+        100,
+
+        Math.ceil((max - min) / 2000) * 100
+
+    );
+
+    const bins = [];
+
+    for (let t = min; t < max; t += binSize) {
+
+        bins.push(t);
+
+    }
+
+
+    // 조건별 응답 비율
+    // 일치 6문항, 불일치 12문항이므로
+    // 단순 빈도 대신 비율로 비교
+
+    const datasets = CONDITIONS.map(condition => {
+
+        const rows = valid.filter(
+            r => r.condition === condition
+        );
+
+        return bins.map(bin => {
+
+            if (!rows.length) return 0;
+
+            const count = rows.filter(r =>
+                r.reactionTime >= bin &&
+                r.reactionTime < bin + binSize
+            ).length;
+
+            return count / rows.length * 100;
+
+        });
+
+    });
+
+    const graphColors = [
+        "#398b72",
+        "#db7868"
+    ];
+
+    const left = 46;
+    const right = width - 12;
+    const top = 35;
+    const bottom = height - 48;
+
+    const yMax = 100;
+
+    const step = (right - left) / bins.length;
+
+    ctx.font = "11px Arial";
+    ctx.lineWidth = 1;
+
+
+    // Y축 및 격자
+
+    for (let n = 0; n <= 100; n += 20) {
+
+        const y = bottom -
+            n / yMax * (bottom - top);
+
+        ctx.strokeStyle = "#e2ebe6";
+
+        ctx.beginPath();
+
+        ctx.moveTo(left, y);
+
+        ctx.lineTo(right, y);
+
+        ctx.stroke();
+
+        ctx.fillStyle = "#74847e";
+
+        ctx.fillText(n + "%", 3, y + 4);
+
+    }
+
+
+    // 조건별 막대 그래프
+
+    datasets.forEach((data, c) => {
+
+        ctx.fillStyle = graphColors[c];
+
+        data.forEach((count, i) => {
+
+            const barHeight =
+                count / yMax * (bottom - top);
+
+            const barWidth = step * 0.36;
+
+            const x = left + i * step +
+                step * 0.14 + c * barWidth;
+
+            ctx.fillRect(
+
+                x,
+                bottom - barHeight,
+                Math.max(1, barWidth - 1),
+                barHeight
+
+            );
+
+        });
+
+    });
+
+
+    // X축
+
+    const labelStep = Math.max(
+
+        1,
+
+        Math.ceil(bins.length / 6)
+
+    );
+
+    ctx.fillStyle = "#74847e";
+
+    ctx.textAlign = "center";
+
+    bins.forEach((bin, i) => {
+
+        if (i % labelStep !== 0) return;
+
+        ctx.fillText(
+
+            bin,
+
+            left + i * step + step / 2,
+
+            bottom + 17
+
+        );
+
+    });
+
+    ctx.fillText(
+
+        "반응 시간 (ms)",
+
+        width / 2,
+
+        height - 7
+
+    );
+
+
+    // 범례
+
+    ctx.textAlign = "left";
+
+    CONDITIONS.forEach((condition, c) => {
+
+        const x = 15 + c * (width - 20) / 2;
+
+        ctx.fillStyle = graphColors[c];
+
+        ctx.fillRect(x, 7, 10, 10);
+
+        ctx.fillStyle = "#53645d";
+
+        ctx.fillText(
+
+            LABELS[condition],
+
+            x + 15,
+
+            16
+
+        );
+
+    });
+
+}
+
+window.addEventListener("resize", () => {
+
+    if (!$("resultScreen").classList.contains("hidden")) {
+
+        drawChart();
+
+    }
+
+});
+
+
+// =====================================
+// 스프레드시트 데이터 저장
+// =====================================
+
+async function saveResults() {
+
+    if (!consented) {
+
+        $("percentile").textContent = "미산정";
+
+        $("percentileDetail").textContent =
+            "데이터 수집에 동의하지 않았습니다.";
+
+        $("saveStatus").textContent =
+            "실험 기록은 외부에 저장되지 않았습니다.";
+
+        return;
+    }
+
+
+    if (!API_URL) {
+
+        $("percentile").textContent = "연동 필요";
+
+        $("percentileDetail").textContent =
+            "Google 스프레드시트 연결 후 제공됩니다.";
+
+        $("saveStatus").textContent =
+            "현재는 개인 실험 모드입니다.";
+
+        return;
+    }
+
+
+    const payload = {
+
+        version: 2,
+
+        sessionId:
+            window.crypto?.randomUUID?.() ||
+            Date.now().toString(36) +
+            Math.random().toString(36).slice(2),
+
+        device:
+            matchMedia("(pointer: coarse)").matches
+            ? "touch"
+            : "desktop",
+
+        inputMode: mixedInput ? "mixed" : inputMode,
+
+        interrupted: interrupted,
+
+        results: results
+
+    };
+
+
+    try {
+
+        const response = await fetch(API_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "text/plain;charset=utf-8"
+            },
+
+            body: JSON.stringify(payload)
+
+        });
+
+        const data = await response.json();
+
+        if (!data.success) {
+
+            throw new Error(data.message || "저장 실패");
+
+        }
+
+        $("saveStatus").textContent =
+            "익명 실험 기록이 저장되었습니다.";
+
+
+        if (!data.eligible) {
+
+            $("percentile").textContent = "미산정";
+
+            $("percentileDetail").textContent =
+                "유효 응답 또는 실험 환경 기준 미충족";
+
+        } else if (data.percentile === null) {
+
+            $("percentile").textContent = "데이터 수집 중";
+
+            $("percentileDetail").textContent =
+                `비교 가능한 기록 ${data.count} / 30개`;
+
+        } else {
+
+            $("percentile").textContent =
+                `상위 ${data.percentile}%`;
+
+            $("percentileDetail").textContent =
+                `동일 기기 및 응답 방식의 유효 기록 ${data.count}개 기준`;
+
+        }
+
+    } catch (error) {
+
+        $("percentile").textContent = "연결 오류";
+
+        $("percentileDetail").textContent =
+            "전체 참가자 데이터를 불러오지 못했습니다.";
+
+        $("saveStatus").textContent =
+            "서버 응답을 확인하지 못했습니다.";
+
+        console.error(error);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
